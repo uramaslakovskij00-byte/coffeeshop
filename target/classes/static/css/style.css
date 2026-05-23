@@ -1,0 +1,132 @@
+/* ===== Загальні стилі ===== */
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #fafafa;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+}
+
+/* ===== Футер завжди внизу ===== */
+.page-content {
+    flex: 1 0 auto;
+}
+
+footer {
+    flex-shrink: 0;
+    border-top: 3px solid #e8a217;
+    margin-top: 0 !important;
+}
+
+/* ===== Карусель ===== */
+.carousel-img {
+    height: 450px;
+    object-fit: cover;
+    filter: brightness(0.75);
+}
+
+.carousel-caption h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+}
+
+/* ===== Картки товарів ===== */
+.product-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    border-radius: 12px;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+}
+
+.product-img {
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px 12px 0 0;
+}
+
+/* ===== Navbar ===== */
+.navbar-brand {
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+}
+
+/* ===== Кнопки ===== */
+.btn-warning {
+    background-color: #e8a217;
+    border-color: #e8a217;
+    color: #fff;
+}
+
+.btn-warning:hover {
+    background-color: #c8890f;
+    border-color: #c8890f;
+    color: #fff;
+}
+
+/* ===== Адмін панель ===== */
+.nav-pills .nav-link.active {
+    background-color: #e8a217;
+}
+
+.nav-pills .nav-link {
+    color: #555;
+}
+
+/* ===== Профіль ===== */
+.tab-content {
+    min-height: 300px;
+}
+
+/* ===== Картки акцій ===== */
+.promo-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.promo-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15) !important;
+}
+
+.promo-img-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
+.promo-card-img {
+    height: 220px;
+    object-fit: cover;
+    width: 100%;
+    transition: transform 0.3s;
+}
+
+.promo-card:hover .promo-card-img {
+    transform: scale(1.05);
+}
+
+.promo-overlay {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+}
+
+/* ===== Адаптив ===== */
+@media (max-width: 768px) {
+    .carousel-img {
+        height: 220px;
+    }
+    .carousel-caption {
+        display: none !important;
+    }
+}

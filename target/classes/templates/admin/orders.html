@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Замовлення')}"></head>
+<body>
+
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-content"><div class="container my-5">
+    <h2 class="fw-bold mb-4"> Всі замовлення
+    </h2>
+
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin}">Дашборд</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/products}">Товари</a></li>
+        <li class="nav-item"><a class="nav-link active" th:href="@{/admin/orders}">Замовлення</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/promotions}">Акції</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/promocodes}">Промокоди</a></li>
+    </ul>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Клієнт</th>
+                    <th>Тип</th>
+                    <th>Адреса</th>
+                    <th>Промокод</th>
+                    <th>Сума</th>
+                    <th>Статус</th>
+                    <th>Час</th>
+                    <th>Змінити статус</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.id}"></td>
+                    <td th:text="${order.user.name}"></td>
+                    <td>
+                            <span th:if="${order.deliveryType.name() == 'DELIVERY'}"> Доставка
+                            </span>
+                        <span th:unless="${order.deliveryType.name() == 'DELIVERY'}"> Самовивіз
+                            </span>
+                    </td>
+                    <td class="small text-muted"
+                        th:text="${order.address != null} ? ${order.address} : '-'"></td>
+                    <td>
+                            <span th:if="${order.promoCodeUsed != null}"
+                                  class="badge bg-info text-dark"
+                                  th:text="${order.promoCodeUsed}"></span>
+                        <span th:unless="${order.promoCodeUsed != null}"
+                              class="text-muted">-</span>
+                    </td>
+                    <td class="fw-bold text-warning"
+                        th:text="${order.totalPrice} + ' грн'"></td>
+                    <td>
+                            <span class="badge"
+                                  th:classappend="${order.status.name() == 'DELIVERED'} ? 'bg-success' :
+                                                  (${order.status.name() == 'CANCELLED'} ? 'bg-danger' :
+                                                  (${order.status.name() == 'READY'} ? 'bg-info' : 'bg-warning text-dark'))"
+                                  th:text="${order.status}"></span>
+                    </td>
+                    <td class="small"
+                        th:text="${#temporals.format(order.createdAt, 'dd.MM HH:mm')}"></td>
+                    <td>
+                        <form th:action="@{/admin/orders/{id}/status(id=${order.id})}"
+                              method="post" class="d-flex gap-1">
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="PENDING"
+                                        th:selected="${order.status.name() == 'PENDING'}">
+                                    Очікує
+                                </option>
+                                <option value="PREPARING"
+                                        th:selected="${order.status.name() == 'PREPARING'}">
+                                    Готується
+                                </option>
+                                <option value="READY"
+                                        th:selected="${order.status.name() == 'READY'}">
+                                    Готово
+                                </option>
+                                <option value="DELIVERED"
+                                        th:selected="${order.status.name() == 'DELIVERED'}">
+                                    Доставлено
+                                </option>
+                                <option value="CANCELLED"
+                                        th:selected="${order.status.name() == 'CANCELLED'}">
+                                    Скасовано
+                                </option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-warning">
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</div><nav th:replace="~{layout :: footer}"></nav>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Адмін панель')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+<div class="page-content">
+<div class="container my-5">
+    <h2 class="fw-bold mb-4"> Адмін панель</h2>
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item"><a class="nav-link active" th:href="@{/admin}"> Дашборд</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/products}"> Товари</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/orders}"> Замовлення</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/promotions}"> Акції</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/promocodes}"> Промокоди</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/comments}"> Коментарі</a></li>
+    </ul>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-warning bg-opacity-10">
+                <div class="card-body text-center">
+                    <h3 class="fw-bold mt-2" th:text="${todayCount}">0</h3>
+                    <p class="text-muted mb-0">Замовлень сьогодні</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-success bg-opacity-10">
+                <div class="card-body text-center">
+                    <h3 class="fw-bold mt-2"
+                        th:text="${#numbers.formatDecimal(todayRevenue, 1, 2)} + ' грн'">0</h3>
+                    <p class="text-muted mb-0">Виручка сьогодні</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-info bg-opacity-10">
+                <div class="card-body text-center">
+                    <h3 class="fw-bold mt-2"
+                        th:text="${#lists.isEmpty(topProducts)} ? '-' : ${topProducts[0][0]}">-</h3>
+                    <p class="text-muted mb-0">Топ товар</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Замовлення за сьогодні -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white fw-bold"> Замовлення за сьогодні
+        </div>
+        <div class="card-body p-0">
+            <div th:if="${#lists.isEmpty(todayOrders)}" class="text-muted text-center py-4">
+                Замовлень сьогодні немає
+            </div>
+            <table th:unless="${#lists.isEmpty(todayOrders)}" class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr><th>#</th><th>Клієнт</th><th>Тип</th><th>Сума</th><th>Статус</th><th>Час</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${todayOrders}">
+                    <td th:text="${order.id}"></td>
+                    <td th:text="${order.user.name}"></td>
+                    <td>
+                        <span th:if="${order.deliveryType.name() == 'DELIVERY'}"> Доставка</span>
+                        <span th:unless="${order.deliveryType.name() == 'DELIVERY'}"> Самовивіз</span>
+                    </td>
+                    <td class="fw-bold text-warning" th:text="${order.totalPrice} + ' грн'"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${order.status.name() == 'DELIVERED'} ? 'bg-success' :
+                                              (${order.status.name() == 'CANCELLED'} ? 'bg-danger' : 'bg-warning text-dark')"
+                              th:text="${order.status}"></span>
+                    </td>
+                    <td th:text="${#temporals.format(order.createdAt, 'HH:mm')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Останні коментарі -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white fw-bold"> Останні коментарі
+            <a th:href="@{/admin/comments}" class="btn btn-sm btn-warning float-end">Всі коментарі</a>
+        </div>
+        <div class="card-body p-0">
+            <div th:if="${#lists.isEmpty(recentComments)}" class="text-muted text-center py-4">
+                Коментарів ще немає
+            </div>
+            <table th:unless="${#lists.isEmpty(recentComments)}" class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr><th>Товар</th><th>Автор</th><th>Коментар</th><th>Дата</th><th>Дія</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="comment : ${recentComments}">
+                    <td th:text="${comment.product.name}"></td>
+                    <td th:text="${comment.user.name}"></td>
+                    <td th:text="${comment.text}"></td>
+                    <td class="small" th:text="${#temporals.format(comment.createdAt, 'dd.MM HH:mm')}"></td>
+                    <td>
+                        <a th:href="@{/admin/comments/delete/{id}(id=${comment.id})}"
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('Видалити?')">
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+<nav th:replace="~{layout :: footer}"></nav>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

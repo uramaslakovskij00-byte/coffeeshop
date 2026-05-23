@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('CoffeeShop - Головна')}"></head>
+<body>
+
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<div class="page-content">
+
+<!-- Карусель акцій -->
+<div id="promoCarousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button th:each="promo, i : ${promotions}"
+                type="button" data-bs-target="#promoCarousel"
+                th:data-bs-slide-to="${i.index}"
+                th:classappend="${i.first} ? 'active' : ''"></button>
+    </div>
+    <div class="carousel-inner">
+        <div th:each="promo, i : ${promotions}"
+             th:classappend="${i.first} ? 'carousel-item active' : 'carousel-item'">
+            <img th:src="${promo.imageUrl}"
+                 class="d-block w-100 carousel-img"
+                 onerror="this.src='https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200'"
+                 alt="promo"/>
+            <div class="carousel-caption d-none d-md-block" style="background:rgba(0,0,0,0.4);border-radius:12px;padding:15px;">
+                <h3 th:text="${promo.title}"></h3>
+                <p th:text="${promo.description}"></p>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button"
+            data-bs-target="#promoCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button"
+            data-bs-target="#promoCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- Меню -->
+<div class="container my-5">
+    <h2 class="text-center fw-bold mb-4">Наше меню</h2>
+
+    <div th:each="entry : ${menu}">
+        <h4 class="border-bottom pb-2 mb-3 text-warning fw-bold"
+            th:text="${entry.key}"></h4>
+        <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
+            <div class="col" th:each="product : ${entry.value}">
+                <div class="card h-100 shadow-sm product-card">
+                    <img th:src="${product.imageUrl}"
+                         class="card-img-top product-img"
+                         onerror="this.src='https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400'"
+                         alt="product"/>
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${product.name}"></h5>
+                        <p class="card-text text-muted small"
+                           th:text="${product.description}"></p>
+                        <div class="d-flex justify-content-between align-items-center mt-2 gap-2">
+                            <span class="fw-bold text-warning fs-5"
+                                  th:text="${product.price} + ' грн'"></span>
+                            <div class="d-flex gap-1">
+                                <a th:href="@{/product/{id}(id=${product.id})}"
+                                   class="btn btn-outline-warning btn-sm"
+                                   title="Детальніше"><i class="bi bi-eye"></i></a>
+                                <button class="btn btn-warning btn-sm"
+                                        th:data-id="${product.id}"
+                                        th:data-name="${product.name}"
+                                        th:data-price="${product.price}"
+                                        onclick="addToCart(this)"
+                                        title="До кошика"><i class="bi bi-cart-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Інформація про кав'ярню -->
+<div class="bg-dark text-white py-5 mt-3">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+
+            <!-- Ліво: Адреса + міні-карта -->
+            <div class="col-md-6">
+                <h5 class="fw-bold mb-3">Адреса</h5>
+                <p class="text-white mb-3">
+                    м. Львів, вул. Кавова 1<br/>
+                    пн–пт: 08:00–21:00<br/>
+                    сб–нд: 09:00–22:00
+                </p>
+                <div class="rounded overflow-hidden" style="height:220px;">
+                    <iframe
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=23.97,49.82,24.05,49.86&amp;layer=mapnik&amp;marker=49.842,24.031"
+                        width="100%" height="220"
+                        style="border:0; display:block;"
+                        allowfullscreen="" loading="lazy"
+                        title="Карта">
+                    </iframe>
+                </div>
+                <p class="mt-2 mb-0">
+                    <a href="https://www.openstreetmap.org/?mlat=49.842&amp;mlon=24.031#map=15/49.842/24.031"
+                       class="text-warning small" target="_blank">Відкрити на карті</a>
+                </p>
+            </div>
+
+            <!-- Право: Контакти -->
+            <div class="col-md-6 text-md-end">
+                <h5 class="fw-bold mb-3">Контакти</h5>
+                <ul class="list-unstyled text-white">
+                    <li class="mb-2">
+                        <span class="text-warning fw-semibold">Email:</span><br/>
+                        info@coffeeshop.ua
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-warning fw-semibold">Телефон:</span><br/>
+                        +38 (032) 123-45-67<br/>
+                        +38 (067) 987-65-43
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-warning fw-semibold">Instagram:</span><br/>
+                        @coffeeshop_lviv
+                    </li>
+                    <li>
+                        <span class="text-warning fw-semibold">Facebook:</span><br/>
+                        facebook.com/coffeeshop.lviv
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</div><!-- end page-content -->
+
+<nav th:replace="~{layout :: footer}"></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>

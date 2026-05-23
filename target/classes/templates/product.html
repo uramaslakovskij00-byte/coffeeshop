@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Товар')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+<div class="page-content">
+<div class="container my-5">
+    <div class="row g-4">
+        <div class="col-md-5">
+            <img th:src="${product.imageUrl}"
+                 class="img-fluid rounded shadow"
+                 style="width:100%; height:350px; object-fit:cover"
+                 onerror="this.src='https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400'"
+                 alt="product"/>
+        </div>
+        <div class="col-md-7">
+            <span class="badge bg-warning text-dark mb-2" th:text="${product.category}"></span>
+            <h2 class="fw-bold" th:text="${product.name}"></h2>
+            <p class="text-muted fs-5" th:text="${product.description}"></p>
+            <h3 class="text-warning fw-bold" th:text="${product.price} + ' грн'"></h3>
+            <button class="btn btn-warning btn-lg mt-3"
+                    th:data-id="${product.id}"
+                    th:data-name="${product.name}"
+                    th:data-price="${product.price}"
+                    onclick="addToCart(this)"> Додати до кошика
+            </button>
+            <a th:href="@{/}" class="btn btn-outline-secondary btn-lg mt-3 ms-2"> До меню
+            </a>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-lg-8">
+            <h4 class="fw-bold mb-4">
+                Відгуки (<span th:text="${#lists.size(comments)}"></span>)
+            </h4>
+            <div th:if="${isAuthenticated}" class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form th:action="@{/product/{id}/comment(id=${product.id})}" method="post">
+                        <label class="form-label fw-bold">Ваш відгук</label>
+                        <textarea name="text" class="form-control mb-2" rows="3"
+                                  placeholder="Напишіть ваш відгук..." required maxlength="500"></textarea>
+                        <button type="submit" class="btn btn-warning"> Надіслати
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div th:unless="${isAuthenticated}" class="alert alert-info">
+                <a th:href="@{/login}" class="fw-bold">Увійдіть</a>, щоб залишити відгук
+            </div>
+            <div th:if="${#lists.isEmpty(comments)}" class="text-muted text-center py-4">
+                Відгуків ще немає. Будьте першим!
+            </div>
+            <div th:each="comment : ${comments}" class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="fw-bold">
+                            <span th:text="${comment.user.name}"></span>
+                        </span>
+                        <span class="text-muted small"
+                              th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </div>
+                    <p class="mb-0" th:text="${comment.text}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<nav th:replace="~{layout :: footer}"></nav>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>
